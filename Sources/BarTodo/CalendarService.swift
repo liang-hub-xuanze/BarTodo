@@ -15,13 +15,13 @@ final class CalendarService {
 
     var calendarNames: [String] {
         guard canReadEvents else { return [] }
-        let names = store.calendars(for: .event).map { calendar -> String in calendar.title ?? "" }
+        let names = store.calendars(for: .event).map { calendar -> String in calendar.title }
         return Set(names).filter { !$0.isEmpty }.sorted()
     }
 
     func events(days: Int, hiding hidden: Set<String>) -> [DayEvent] {
         guard canReadEvents else { return [] }
-        let calendars = store.calendars(for: .event).filter { !hidden.contains($0.title ?? "") }
+        let calendars = store.calendars(for: .event).filter { !hidden.contains($0.title) }
         let start = Calendar.current.startOfDay(for: Date())
         guard !calendars.isEmpty, let end = Calendar.current.date(byAdding: .day, value: days, to: start) else { return [] }
         let predicate = store.predicateForEvents(withStart: start, end: end, calendars: calendars)
