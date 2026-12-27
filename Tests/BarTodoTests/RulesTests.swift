@@ -57,8 +57,10 @@ final class RulesTests: XCTestCase {
     }
 
     func testModelReply() {
-        let reply = "好的：[{\"text\":\"明天取快递\",\"group\":\"日常事务\",\"label\":\"待取快递\"},{\"text\":\"完全无关\"}]"
+        let reply = "好的：[{\"text\":\"明天取快递\",\"place\":\"日常事务 › 待取快递\"},{\"text\":\"完全无关\"}]"
         XCTAssertEqual(Brain.parse(reply, original: "明天取快递")?.map(\.text), ["明天取快递"])
+        XCTAssertEqual(Brain.parse(reply, original: "明天取快递")?.first?.label, "待取快递")
         XCTAssertNil(Brain.parse("抱歉", original: "明天取快递"))
+        XCTAssertNil(Brain.parse("[{\"text\":\"邮件 Prof Lee\"}]", original: "buy eggs tomorrow and email Prof Lee"))
     }
 }

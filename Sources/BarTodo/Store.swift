@@ -76,11 +76,12 @@ final class Store: ObservableObject {
         let when = Rules.when(raw)
         todo.due = when?.due
         todo.hasTime = when?.hasTime ?? false
-        // A course code decides the label by itself; otherwise the model's choice wins over the word list.
+        (todo.group, todo.label) = Rules.classify(raw, groups: &groups)
+        // A course code decides the label by itself; otherwise the model's choice wins over the word list,
+        // unless it only says 其他 where the word list knows better.
         if Rules.courseCode(raw) == nil, let group, let label, groups.contains(where: { $0.name == group }) {
-            (todo.group, todo.label) = Rules.settle(group, label, in: groups)
-        } else {
-            (todo.group, todo.label) = Rules.classify(raw, groups: &groups)
+            let chosen = Rules.settle(group, label, in: groups)
+            if !chosen.label.contains("其他") || todo.label.contains("其他") { (todo.group, todo.label) = chosen }
         }
         link(&todo)
         return todo
