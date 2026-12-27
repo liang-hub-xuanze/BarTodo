@@ -48,7 +48,7 @@ final class Store: ObservableObject {
     // MARK: Editing
 
     func add(_ raw: String) {
-        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = Rules.arabicCourse(raw.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !text.isEmpty else { return }
         let quick = Rules.split(text).map { make($0) }
         todos.insert(contentsOf: quick, at: 0)

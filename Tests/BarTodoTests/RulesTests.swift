@@ -43,6 +43,9 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(Rules.classify("买牛奶", groups: &groups).group, "购物清单")
         XCTAssertEqual(Rules.classify("clean up groups", groups: &groups).label, "其他")
         XCTAssertNil(Rules.courseCode("买 SSD 1000"))
+        XCTAssertEqual(Rules.arabicCourse("提交STAC五三作业"), "提交STAC53作业")
+        XCTAssertEqual(Rules.arabicCourse("STAC五十三和 MAT B四一"), "STAC53和 MAT B41")
+        XCTAssertEqual(Rules.arabicCourse("send 二十封邮件，周五三点开会"), "send 二十封邮件，周五三点开会")
     }
 
     func testMatch() {

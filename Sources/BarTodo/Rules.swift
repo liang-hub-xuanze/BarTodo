@@ -156,6 +156,25 @@ enum Rules {
         return nil
     }
 
+    /// STAC五三 or STAC五十三 → STAC53, the way dictation may write it.
+    static func arabicCourse(_ text: String) -> String {
+        let digit = "[一二三四五六七八九]"
+        let pattern = "(?<![A-Za-z])[A-Z]{3}\\s?[A-D]\\s?(\(digit)[零〇一二三四五六七八九]|\(digit)?十\(digit)?)(?![一二三四五六七八九十])"
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let range = Range(match.range(at: 1), in: text)
+        else { return text }
+        let spoken = String(text[range])
+        let number: Int
+        if spoken.contains("十") {
+            let sides = spoken.components(separatedBy: "十")
+            number = (numerals[sides[0]] ?? 1) * 10 + (numerals[sides[1]] ?? 0)
+        } else {
+            number = spoken.reduce(0) { $0 * 10 + (numerals[String($1)] ?? 0) }
+        }
+        return arabicCourse(text.replacingCharacters(in: range, with: String(number)))
+    }
+
     private static func words(_ english: String, _ chinese: String) -> String {
         "(?<![a-z])(?:\(english))(?![a-z])|\(chinese)"
     }
