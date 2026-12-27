@@ -3,6 +3,7 @@ import SwiftUI
 struct PanelView: View {
     @EnvironmentObject private var store: Store
     @State private var showingSettings = false
+    @State private var addHeight: CGFloat = 28
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -10,10 +11,12 @@ struct PanelView: View {
                 SettingsView(close: { showingSettings = false })
             } else {
                 TimelineView(.everyMinute) { context in
-                    ListView(now: context.date)
+                    ListView(now: context.date, room: max(120, 508 - addHeight))
                 }
                 Line()
-                AddRow()
+                AddRow().background(GeometryReader { proxy in
+                    Color.clear.onChange(of: proxy.size.height, initial: true) { _, new in addHeight = new }
+                })
                 Line()
                 RowButton(title: "待办设置…") { showingSettings = true }
             }
@@ -29,6 +32,8 @@ struct PanelView: View {
 private struct ListView: View {
     @EnvironmentObject private var store: Store
     let now: Date
+    /// The tallest the list may get. A long entry below takes its space from here, so the panel stays on screen.
+    let room: CGFloat
     @State private var openedAt = Date()
     @State private var editing: UUID?
     @State private var height: CGFloat = 200
@@ -77,7 +82,7 @@ private struct ListView: View {
                 })
             }
             .scrollIndicators(.never)
-            .frame(height: min(max(height, 40), 480))
+            .frame(height: min(max(height, 40), room))
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             openedAt = Date()
@@ -328,7 +333,7 @@ private struct AddRow: View {
                 .frame(width: 17, height: 17)
                 TextField(dictation.listening ? "在听…" : "添加待办", text: $draft, axis: .vertical)
                     .textFieldStyle(.plain)
-                    .lineLimit(1...8)
+                    .lineLimit(1...)
                     .onSubmit(submit)
                 Button(action: toggleMic) {
                     Image(systemName: dictation.listening ? "stop.circle.fill" : "mic")
