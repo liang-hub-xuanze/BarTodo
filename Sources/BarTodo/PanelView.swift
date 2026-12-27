@@ -326,8 +326,9 @@ private struct AddRow: View {
                     }
                 }
                 .frame(width: 17, height: 17)
-                TextField(dictation.listening ? "在听…" : "添加待办", text: $draft)
+                TextField(dictation.listening ? "在听…" : "添加待办", text: $draft, axis: .vertical)
                     .textFieldStyle(.plain)
+                    .lineLimit(1...8)
                     .onSubmit(submit)
                 Button(action: toggleMic) {
                     Image(systemName: dictation.listening ? "stop.circle.fill" : "mic")
